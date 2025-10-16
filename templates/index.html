@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>fast-tts</title>
+    <!-- 使用Flask的url_for函数引用静态文件 -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='index.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>高效快速的语音生成服务</h1>
+        <p>输入文本，生成高质量语音，支持多种音色和语言</p>
+      </header>
+
+      <main>
+        <div class="text-input-section">
+          <h2>输入文本</h2>
+          <textarea
+            id="text-input"
+            placeholder="请输入要转换为语音的文本..."
+          ></textarea>
+          <div class="character-count">
+            字符数: <span id="char-count">0</span>
+          </div>
+        </div>
+
+        <div class="voice-settings">
+          <h2>语音设置</h2>
+          <div class="settings-grid">
+            <div class="setting-item">
+              <label for="voice-type">音色选择:</label>
+              <select id="voice-type">
+                <option value="female">女声</option>
+                <option value="male">男声</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <label for="speed">语速:</label>
+              <input
+                type="range"
+                id="speed"
+                min="0.5"
+                max="2"
+                step="0.1"
+                value="1"
+              />
+              <span id="speed-value">1.0</span>
+            </div>
+            <div class="setting-item">
+              <label for="pitch">音调:</label>
+              <input
+                type="range"
+                id="pitch"
+                min="0.5"
+                max="2"
+                step="0.1"
+                value="1"
+              />
+              <span id="pitch-value">1.0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="payment-section">
+          <h2>支付生成</h2>
+          <div class="pricing-info">
+            <p>价格: <span id="price">0.01</span> 元/字符 (最低消费: 1元)</p>
+            <p>当前费用: <span id="current-cost">0.00</span> 元</p>
+          </div>
+          <button id="generate-btn" class="btn-primary">生成语音</button>
+
+          <div id="payment-modal" class="modal">
+            <div class="modal-content">
+              <span class="close">&times;</span>
+              <h3>请扫码支付</h3>
+              <div id="qrcode-container">
+                <!-- 微信支付二维码将在这里显示 -->
+              </div>
+              <p>支付完成后，语音将自动生成</p>
+              <div id="payment-status">等待支付...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-section">
+          <h2>生成结果</h2>
+          <div id="audio-player" class="audio-player hidden">
+            <audio controls id="generated-audio"></audio>
+            <button id="download-btn" class="btn-secondary">下载音频</button>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <p>&copy; 2025 fast-tts. 保留所有权利.</p>
+      </footer>
+    </div>
+    <!-- 使用Flask的url_for函数引用静态文件 -->
+    <script src="{{ url_for('static', filename='index.js') }}"></script>
+  </body>
+</html>

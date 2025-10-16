@@ -1,0 +1,10 @@
+__pycache__/
+/instance/
+/logs/
+/static/audio/
+/static/qrcodes/
+/test/
+.env
+
+
+
