@@ -13,8 +13,7 @@
   <body>
     <div class="container">
       <header>
-        <h1>高效快速的语音生成服务</h1>
-        <p>输入文本，生成高质量语音，支持多种音色和语言</p>
+        <h1>免费语音生成服务</h1>
       </header>
 
       <main>
@@ -35,8 +34,56 @@
             <div class="setting-item">
               <label for="voice-type">音色选择:</label>
               <select id="voice-type">
-                <option value="female">女声</option>
-                <option value="male">男声</option>
+                <option value="zh-CN-XiaochenMultilingualNeural">友好随意乐观-女声</option>
+                <option value="zh-CN-XiaochenNeural">友好随意乐观-女声</option>
+                <option value="zh-CN-XiaohanNeural">温柔温暖情感-女声</option>
+                <option value="zh-CN-XiaomengNeural">温柔乐观友好-女声</option>
+                <option value="zh-CN-XiaomoNeural">深沉随意平静-女声</option>
+                <option value="zh-CN-XiaoqiuNeural">平静有吸引力舒缓-女声</option>
+                <option value="zh-CN-XiaorouNeural">欢快有吸引力愉快-女声</option>
+                <option value="zh-CN-XiaoruiNeural">自信情感嘶哑-女声</option>
+                <option value="zh-CN-XiaoshuangNeural">清新欢快明亮-女声</option>
+                <option value="zh-CN-XiaoxiaoDialectsNeural">温暖生动明亮-女声</option>
+                <option value="zh-CN-XiaoxiaoMultilingualNeural">温暖生动明亮-女声</option>
+                <option value="zh-CN-XiaoxiaoNeural">温暖全面生动-女声</option>
+                <option value="zh-CN-XiaoyanNeural">温暖温柔有同理心-女声</option>
+                <option value="zh-CN-XiaoyiNeural">明亮情感有吸引力-女声</option>
+                <option value="zh-CN-XiaoyouNeural">清新欢快明亮-女声</option>
+                <option value="zh-CN-XiaoyuMultilingualNeural">深沉自信随意-女声</option>
+                <option value="zh-CN-XiaozhenNeural">平静严肃自信-女声</option>
+                <option value="zh-CN-YunfengNeural">自信生动情感-男声</option>
+                <option value="zh-CN-YunhaoNeural">温暖柔软乐观-男声</option>
+                <option value="zh-CN-YunjianNeural">深沉随意有吸引力-男声</option>
+                <option value="zh-CN-YunjieNeural">随意自信温暖-男声</option>
+                <option value="zh-CN-YunxiaNeural">欢快友好情感-男声</option>
+                <option value="zh-CN-YunxiaoMultilingualNeural">温柔随意友好-男声</option>
+                <option value="zh-CN-YunxiNeural">明亮生动欢快-男声</option>
+                <option value="zh-CN-YunyangNeural">正式深沉平静-男声</option>
+                <option value="zh-CN-YunyeNeural">随意深沉平静-男声</option>
+                <option value="zh-CN-YunyiMultilingualNeural">温柔随意友好-男声</option>
+                <option value="zh-CN-YunzeNeural">深沉自信正式-男声</option>
+                <option value="zh-HK-HiuGaaiNeural">清新明亮清晰-香港女声</option>
+                <option value="zh-HK-HiuMaanNeural">明亮乐观-香港女声</option>
+                <option value="zh-HK-WanLungNeural">平静正式-香港男声</option>
+                <option value="zh-TW-HsiaoChenNeural">柔软体贴-台湾女声</option>
+                <option value="zh-TW-HsiaoYuNeural">清新明亮清晰-台湾女声</option>
+                <option value="zh-TW-YunJheNeural">有吸引力温柔-台湾男声</option>
+                <option value="wuu-CN-XiaotongNeural">温暖友好舒缓-江南女声</option>
+                <option value="wuu-CN-YunzheNeural">平静深沉温柔-江南男声</option>
+                <option value="yue-CN-XiaoMinNeural">明亮清新自信-粤语女声</option>
+                <option value="yue-CN-YunSongNeural">深沉平静正式-粤语男声</option>
+                <option value="zh-CN-henan-YundengNeural">随意友好生动-河南男声</option>
+                <option value="zh-CN-liaoning-XiaobeiNeural">友好随意温柔-辽宁女声</option>
+                <option value="zh-CN-shaanxi-XiaoniNeural">自信有吸引力随意-山西女声</option>
+                <option value="zh-CN-shandong-YunxiangNeural">随意生动强烈-山东男声</option>
+                <option value="zh-CN-sichuan-YunxiNeural">随意生动温柔-四川男声</option>
+                <option value="it-IT-AlessioMultilingualNeural">老外语调-男声</option>
+                <option value="ja-JP-AoiNeural">日文-女声</option>
+                <option value="ja-JP-KeitaNeural">日文-男声</option>
+                <option value="ja-JP-ShioriNeural">日文-女声</option>
+                <option value="ko-KR-GookMinNeural">韩文-男声</option>
+                <option value="ko-KR-JiMinNeural">韩文-女声</option>
+                <option value="ko-KR-SeoHyeonNeural">韩文-女声</option>
               </select>
             </div>
             <div class="setting-item">
@@ -44,10 +91,10 @@
               <input
                 type="range"
                 id="speed"
-                min="0.5"
-                max="2"
-                step="0.1"
-                value="1"
+                min="0.25"
+                max="2.0"
+                step="0.25"
+                value="1.0"
               />
               <span id="speed-value">1.0</span>
             </div>
@@ -56,10 +103,10 @@
               <input
                 type="range"
                 id="pitch"
-                min="0.5"
-                max="2"
-                step="0.1"
-                value="1"
+                min="0.25"
+                max="2.0"
+                step="0.25"
+                value="1.0"
               />
               <span id="pitch-value">1.0</span>
             </div>
@@ -67,27 +114,14 @@
         </div>
 
         <div class="payment-section">
-          <h2>支付生成</h2>
-          <div class="pricing-info">
-            <p>价格: <span id="price">0.01</span> 元/字符 (最低消费: 1元)</p>
-            <p>当前费用: <span id="current-cost">0.00</span> 元</p>
-          </div>
+          <h2></h2>
           <button id="generate-btn" class="btn-primary">生成语音</button>
-
-          <div id="payment-modal" class="modal">
-            <div class="modal-content">
-              <span class="close">&times;</span>
-              <h3>请扫码支付</h3>
-              <div id="qrcode-container">
-                <!-- 微信支付二维码将在这里显示 -->
-              </div>
-              <p>支付完成后，语音将自动生成</p>
-              <div id="payment-status">等待支付...</div>
-            </div>
-          </div>
+          <span id="generate-status" style="color: #3498db; margin-left: 10px"
+          >
         </div>
 
         <div class="result-section">
+          <h2></h2>
           <h2>生成结果</h2>
           <div id="audio-player" class="audio-player hidden">
             <audio controls id="generated-audio"></audio>
@@ -97,7 +131,7 @@
       </main>
 
       <footer>
-        <p>&copy; 2025 fast-tts. 保留所有权利.</p>
+        <p>&copy; 2025 永安</p>
       </footer>
     </div>
     <!-- 使用Flask的url_for函数引用静态文件 -->

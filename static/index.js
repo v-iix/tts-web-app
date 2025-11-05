@@ -11,27 +11,15 @@ document.addEventListener("DOMContentLoaded", function () {
   const speedValue = document.getElementById("speed-value");
   const pitchSlider = document.getElementById("pitch");
   const pitchValue = document.getElementById("pitch-value");
-  const priceDisplay = document.getElementById("price");
-  const currentCost = document.getElementById("current-cost");
   const generateBtn = document.getElementById("generate-btn");
-  const paymentModal = document.getElementById("payment-modal");
-  const closeModal = document.querySelector(".close");
-  const paymentStatus = document.getElementById("payment-status");
-  const audioPlayer = document.getElementById("audio-player");
   const generatedAudio = document.getElementById("generated-audio");
   const downloadBtn = document.getElementById("download-btn");
 
-  // 字符计数和费用计算
+  // 字符计数
   textInput.addEventListener("input", function () {
     const text = textInput.value;
     const charCountValue = text.length;
     charCount.textContent = charCountValue;
-
-    // 计算费用
-    const pricePerChar = parseFloat(priceDisplay.textContent);
-    let cost = charCountValue * pricePerChar;
-    cost = Math.max(cost, 1); // 最低消费1元
-    currentCost.textContent = cost.toFixed(2);
   });
 
   // 语速滑块
@@ -52,16 +40,8 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
-    // 创建订单
+    // 创建请求
     createOrder(text);
-  });
-
-  // 关闭模态框
-  closeModal.addEventListener("click", function () {
-    paymentModal.style.display = "none";
-    if (paymentCheckInterval) {
-      clearInterval(paymentCheckInterval);
-    }
   });
 
   // 下载按钮点击事件
@@ -76,27 +56,14 @@ document.addEventListener("DOMContentLoaded", function () {
       document.body.removeChild(a);
     }
   });
-
-  // 点击模态框外部关闭
-  window.addEventListener("click", function (event) {
-    if (event.target === paymentModal) {
-      paymentModal.style.display = "none";
-      if (paymentCheckInterval) {
-        clearInterval(paymentCheckInterval);
-      }
-    }
-  });
 });
 
-// 创建订单
+// 创建请求
 async function createOrder(text) {
   try {
     const voiceType = document.getElementById("voice-type").value;
     const speed = document.getElementById("speed").value;
     const pitch = document.getElementById("pitch").value;
-    const cost = parseFloat(
-      document.getElementById("current-cost").textContent
-    );
 
     const response = await fetch("/api/create-order", {
       method: "POST",
@@ -108,7 +75,6 @@ async function createOrder(text) {
         voiceType: voiceType,
         speed: parseFloat(speed),
         pitch: parseFloat(pitch),
-        cost: cost,
       }),
     });
 
@@ -116,75 +82,40 @@ async function createOrder(text) {
 
     if (data.success) {
       currentOrderId = data.orderId;
-      showPaymentModal(data.qrCodeUrl);
-      startPaymentCheck();
+      document.getElementById("generate-status").textContent =
+        "正在生成语音...";
+      await generateAudio(currentOrderId);
     } else {
-      alert("创建订单失败: " + data.message);
+      alert("创建请求失败: " + data.message);
     }
   } catch (error) {
-    console.error("创建订单错误:", error);
     alert("网络错误，请重试");
   }
 }
 
-// 显示支付模态框
-function showPaymentModal(qrCodeUrl) {
-  const qrcodeContainer = document.getElementById("qrcode-container");
-  const paymentModal = document.getElementById("payment-modal");
-  const paymentStatus = document.getElementById("payment-status");
+// 生成语音
+async function generateAudio(orderId) {
+  try {
+    const response = await fetch(`/api/generate-audio?orderId=${orderId}`);
+    const data = await response.json();
 
-  // 清空之前的二维码
-  qrcodeContainer.innerHTML = "";
-
-  // 创建二维码图片
-  const qrCodeImg = document.createElement("img");
-  qrCodeImg.src = qrCodeUrl;
-  qrCodeImg.alt = "微信支付二维码";
-  qrcodeContainer.appendChild(qrCodeImg);
-
-  // 重置状态
-  paymentStatus.textContent = "等待支付...";
-  paymentStatus.className = "";
-
-  // 显示模态框
-  paymentModal.style.display = "block";
-}
-
-// 开始支付状态检查
-function startPaymentCheck() {
-  paymentCheckInterval = setInterval(async () => {
-    try {
-      const response = await fetch(
-        `/api/check-payment?orderId=${currentOrderId}`
-      );
-      const data = await response.json();
-
-      if (data.paid) {
-        // 支付成功
-        clearInterval(paymentCheckInterval);
-        document.getElementById("payment-status").textContent =
-          "支付成功，正在生成语音...";
-        document.getElementById("payment-status").className = "success";
-
-        // 获取生成的语音
-        getGeneratedAudio();
-      } else if (data.expired) {
-        // 支付超时
-        clearInterval(paymentCheckInterval);
-        document.getElementById("payment-status").textContent =
-          "支付超时，请重新生成订单";
-        document.getElementById("payment-status").className = "error";
-      }
-    } catch (error) {
-      console.error("检查支付状态错误:", error);
+    if (data.success) {
+      document.getElementById("generate-status").textContent =
+        data.message +
+        "（此语音完全免费，可以商用。使用时请遵守相关法律法规，一切后果自负）";
+      await getGeneratedAudio(orderId);
+    } else {
+      document.getElementById("generate-status").textContent = data.message;
     }
-  }, 3000); // 每3秒检查一次
+  } catch (error) {
+    alert("网络错误，请重试");
+  }
 }
 
 // 获取生成的语音
-async function getGeneratedAudio() {
+async function getGeneratedAudio(orderId) {
   try {
-    const response = await fetch(`/api/get-audio?orderId=${currentOrderId}`);
+    const response = await fetch(`/api/get-audio?orderId=${orderId}`);
     const data = await response.json();
 
     if (data.success) {
@@ -194,16 +125,10 @@ async function getGeneratedAudio() {
 
       generatedAudio.src = data.audioUrl;
       audioPlayer.classList.remove("hidden");
-
-      // 3秒后自动关闭支付模态框
-      setTimeout(() => {
-        document.getElementById("payment-modal").style.display = "none";
-      }, 3000);
     } else {
       alert("生成语音失败: " + data.message);
     }
   } catch (error) {
-    console.error("获取语音错误:", error);
     alert("获取语音失败，请重试");
   }
 }

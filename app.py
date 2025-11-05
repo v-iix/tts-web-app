@@ -1,11 +1,10 @@
+import time
 from flask import Flask, render_template, request, jsonify, send_file
 import os
 import uuid
 from datetime import datetime, timedelta
-import threading
-from services.tts_service import TTSService
-from services.payment_service import PaymentService
-from models.order import Order, db
+from services.tts_service import EdgeTTSService
+from models.order import TTSOrder, db
 from dotenv import load_dotenv
 import config
 import logging
@@ -52,8 +51,7 @@ app.config.from_object(config.Config)
 db.init_app(app)
 
 # 初始化服务
-tts_service = TTSService()
-payment_service = PaymentService()
+tts_service = EdgeTTSService()
 
 # 创建上传目录
 os.makedirs("static/audio", exist_ok=True)
@@ -61,7 +59,7 @@ os.makedirs("static/qrcodes", exist_ok=True)
 
 
 class ProductionConfig:
-    DEBUG = True
+    DEBUG = False
     TESTING = False
     SECRET_KEY = os.environ.get("SECRET_KEY", "fallback-secret-key")
 
@@ -81,77 +79,123 @@ def index():
 
 @app.route("/api/create-order", methods=["POST"])
 def create_order():
-    """创建订单并生成支付二维码"""
+    """创建请求"""
     try:
         data = request.get_json()
         text = data.get("text", "").strip()
-        voice_type = data.get("voiceType", "female1")
+        voice_type = data.get("voiceType", "zh-CN-XiaoxiaoNeural")
         speed = data.get("speed", 1.0)
         pitch = data.get("pitch", 1.0)
-        cost = data.get("cost", 1.0)
+        # 获取客户端IP
+        client_ip = request.remote_addr
 
         if not text:
             return jsonify({"success": False, "message": "文本内容不能为空"})
 
-        # 创建订单
+        # 创建请求
         order_id = str(uuid.uuid4())[:8].upper()
-        order = Order(
+        order = TTSOrder(
             id=order_id,
             text=text,
             voice_type=voice_type,
             speed=speed,
             pitch=pitch,
-            cost=cost,
-            status="pending",
+            status="waiting",
             created_at=datetime.now(),
             expires_at=datetime.now() + timedelta(minutes=30),
+            client_ip=client_ip,
         )
 
         db.session.add(order)
         db.session.commit()
 
-        # 生成支付二维码
-        qr_code_url = payment_service.create_payment_qrcode(order_id, cost)
-
-        return jsonify({"success": True, "orderId": order_id, "qrCodeUrl": qr_code_url})
+        return jsonify({"success": True, "orderId": order_id})
 
     except Exception as e:
+        app.logger.error(f"创建请求失败: {e}")
+        # TODO: 生产环境下，不能返回详细错误信息
         return jsonify({"success": False, "message": str(e)})
+        # return jsonify({"success": False, "message": "创建请求失败"})
 
 
-@app.route("/api/check-payment", methods=["GET"])
-def check_payment():
-    """检查支付状态"""
+@app.route("/api/generate-audio", methods=["GET"])
+def generate_audio():
     order_id = request.args.get("orderId")
 
     if not order_id:
-        return jsonify({"paid": False, "expired": False})
+        return jsonify({"success": False, "message": "没有请求编号"})
 
-    order = Order.query.get(order_id)
+    order = TTSOrder.query.get(order_id)
     if not order:
-        return jsonify({"paid": False, "expired": False})
+        return jsonify(
+            {"success": False, "message": f"没有找到编号为{order_id}的请求记录"}
+        )
 
-    # 检查是否过期
-    if datetime.now() > order.expires_at:
-        order.status = "expired"
-        db.session.commit()
-        return jsonify({"paid": False, "expired": True})
+    if order.status == "waiting":
+        generate_audio_async(
+            order_id, order.text, order.voice_type, order.speed, order.pitch
+        )
 
-    # 检查支付状态（这里需要集成微信支付API的实际检查逻辑）
-    paid = payment_service.check_payment_status(order_id)
+    # 最长等待10分钟
+    max_wait_time = 600  # 10分钟
+    start_time = time.time()
 
-    if paid and order.status == "pending":
-        order.status = "paid"
-        order.paid_at = datetime.now()
-        db.session.commit()
+    db.session.refresh(order)
 
-        # 异步生成语音
-        threading.Thread(
-            target=generate_audio_async,
-            args=(order_id, order.text, order.voice_type, order.speed, order.pitch),
-        ).start()
+    while True:
+        # 使用 with app.app_context() 包裹，否则不能查询到最新数据
+        with app.app_context():
+            refreshed_order = TTSOrder.query.get(order_id)
+            if refreshed_order.status == "completed":
+                return jsonify({"success": True, "message": "音频生成成功"})
 
-    return jsonify({"paid": paid, "expired": False})
+        # 检查是否超时
+        if time.time() - start_time > max_wait_time:
+            return jsonify({"success": False, "message": "生成超时"})
+        time.sleep(1)
+
+
+def generate_audio_async(order_id, text, voice_type, speed, pitch):
+    """异步生成音频"""
+    try:
+        # 生成音频文件
+        audio_path = f"static/audio/{order_id}.mp3"
+        success = tts_service.generate_speech(
+            text=text,
+            output_path=audio_path,
+            voice_type=voice_type,
+            speed=speed,
+            pitch=pitch,
+        )
+
+        with app.app_context():
+            if success:
+                # 更新请求状态
+                order = TTSOrder.query.get(order_id)
+                if order:
+                    order.status = "completed"
+                    order.completed_at = datetime.now()
+                    db.session.commit()
+            else:
+                # 生成失败
+                order = TTSOrder.query.get(order_id)
+                if order:
+                    order.status = "failed"
+                    db.session.commit()
+
+    except Exception as e:
+        # 记录日志
+        app.logger.error(f"生成音频失败: {e}")
+        # 在异常处理中也需要应用上下文
+        try:
+            with app.app_context():
+                order = TTSOrder.query.get(order_id)
+                if order:
+                    order.status = "failed"
+                    db.session.commit()
+        except Exception as e:
+            # 记录日志
+            app.logger.error(f"更新请求状态失败: {e}")
 
 
 @app.route("/api/get-audio", methods=["GET"])
@@ -160,9 +204,9 @@ def get_audio():
     order_id = request.args.get("orderId")
 
     if not order_id:
-        return jsonify({"success": False, "message": "订单ID不能为空"})
+        return jsonify({"success": False, "message": "请求ID不能为空"})
 
-    order = Order.query.get(order_id)
+    order = TTSOrder.query.get(order_id)
     if not order or order.status != "completed":
         return jsonify({"success": False, "message": "音频尚未生成完成"})
 
@@ -174,41 +218,6 @@ def get_audio():
 def serve_audio(filename):
     """提供音频文件访问"""
     return send_file(f"static/audio/{filename}")
-
-
-def generate_audio_async(order_id, text, voice_type, speed, pitch):
-    """异步生成音频"""
-    try:
-        # 生成音频文件
-        audio_path = f"static/audio/{order_id}.mp3"
-        success = tts_service.generate_audio(
-            text=text,
-            output_path=audio_path,
-            voice_type=voice_type,
-            speed=speed,
-            pitch=pitch,
-        )
-
-        if success:
-            # 更新订单状态
-            order = Order.query.get(order_id)
-            if order:
-                order.status = "completed"
-                order.completed_at = datetime.now()
-                db.session.commit()
-        else:
-            # 生成失败
-            order = Order.query.get(order_id)
-            if order:
-                order.status = "failed"
-                db.session.commit()
-
-    except Exception as e:
-        print(f"生成音频失败: {e}")
-        order = Order.query.get(order_id)
-        if order:
-            order.status = "failed"
-            db.session.commit()
 
 
 if __name__ == "__main__":
