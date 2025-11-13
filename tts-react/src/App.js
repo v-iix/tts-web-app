@@ -1,0 +1,142 @@
+import React, { useState, useEffect } from "react";
+import Header from "./components/Header";
+import TextInputSection from "./components/TextInputSection";
+import VoiceSettings from "./components/VoiceSettings";
+import PaymentSection from "./components/PaymentSection";
+import ResultSection from "./components/ResultSection";
+import LoadingSpinner from "./components/LoadingSpinner";
+import {
+  API_BASE_URL,
+  createOrder,
+  getAudio,
+  generateAudio,
+} from "./services/api";
+import "./styles/App.css";
+
+function App() {
+  const [text, setText] = useState("");
+  const [voiceType, setVoiceType] = useState("zh-CN-XiaoxiaoNeural");
+  const [speed, setSpeed] = useState(1.0);
+  const [pitch, setPitch] = useState(1.0);
+  const [audioUrl, setAudioUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  // 计算费用
+  useEffect(() => {}, [text]);
+
+  // 处理文本输入变化
+  const handleTextChange = (newText) => {
+    setText(newText);
+    setError("");
+  };
+
+  // 处理语音设置变化
+  const handleVoiceSettingsChange = (settings) => {
+    setVoiceType(settings.voiceType);
+    setSpeed(settings.speed);
+    setPitch(settings.pitch);
+  };
+
+  // 生成语音
+  const handleCreateOrder = async () => {
+    if (!text.trim()) {
+      setError("请输入要转换的文本");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const orderData = {
+        text: text.trim(),
+        voiceType,
+        speed,
+        pitch,
+        client_ip: window.location.hostname,
+      };
+
+      const response = await createOrder(orderData);
+
+      if (response.success) {
+        const generateResponse = await generateAudio(response.orderId);
+        if (generateResponse.success) {
+          fetchGeneratedAudio(response.orderId);
+        } else {
+          setError(generateResponse.message || "生成音频失败");
+        }
+      } else {
+        setError(response.message || "创建请求失败");
+      }
+    } catch (err) {
+      setError("网络错误，请重试");
+      console.error("生成语音失败:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 获取生成的音频
+  const fetchGeneratedAudio = async (orderId) => {
+    try {
+      const response = await getAudio(orderId);
+
+      if (response.success) {
+        let audioUrl = response.audioUrl;
+        if (audioUrl.startsWith("/")) {
+          audioUrl = `${API_BASE_URL}${audioUrl}`;
+        }
+        setAudioUrl(audioUrl);
+      } else {
+        setError(response.message || "获取音频失败");
+      }
+    } catch (err) {
+      setError("获取音频失败");
+      console.error("获取音频失败:", err);
+    }
+  };
+
+  // 重置状态
+  const handleReset = () => {
+    setText("");
+    setVoiceType("chinese_female1");
+    setSpeed(1.0);
+    setPitch(1.0);
+    setAudioUrl("");
+    setError("");
+  };
+
+  return (
+    <div className="app">
+      <div className="container">
+        <Header />
+
+        <main>
+          <TextInputSection
+            text={text}
+            onTextChange={handleTextChange}
+            charCount={text.length}
+          />
+
+          <VoiceSettings
+            voiceType={voiceType}
+            speed={speed}
+            pitch={pitch}
+            onSettingsChange={handleVoiceSettingsChange}
+          />
+
+          <PaymentSection onCreateOrder={handleCreateOrder} loading={loading} />
+
+          <ResultSection audioUrl={audioUrl} onReset={handleReset} />
+        </main>
+
+        {error && <div className="error-message">{error}</div>}
+
+        {loading && <LoadingSpinner />}
+      </div>
+    </div>
+  );
+}
+
+export default App;

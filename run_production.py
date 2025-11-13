@@ -50,7 +50,7 @@ def main():
 
     # 启动参数
     # 从环境变量中获取主机地址，如果不存在则使用默认值
-    host = os.environ.get("HOST", "192.168.6.3")
+    host = os.environ.get("HOST", "localhost")
 
     # 从环境变量中获取端口号，如果不存在则使用默认值
     port = int(os.environ.get("PORT", 8000))

@@ -1,5 +1,11 @@
 import time
-from flask import Flask, render_template, request, jsonify, send_file
+from flask import (
+    Flask,
+    request,
+    jsonify,
+    send_file,
+    send_from_directory,
+)
 import os
 import uuid
 from datetime import datetime, timedelta
@@ -9,6 +15,7 @@ from dotenv import load_dotenv
 import config
 import logging
 from logging.handlers import RotatingFileHandler
+from flask_cors import CORS
 
 
 # 加载环境变量
@@ -50,6 +57,20 @@ app = Flask(__name__)
 app.config.from_object(config.Config)
 db.init_app(app)
 
+# 配置CORS, 允许所有跨域
+CORS(
+    app,
+    resources={
+        r"/api/*": {
+            "origins": [
+                "http://localhost:3000",
+            ],
+            "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+            "allow_headers": ["Content-Type", "Authorization", "X-Requested-With"],
+        }
+    },
+)
+
 # 初始化服务
 tts_service = EdgeTTSService()
 
@@ -71,10 +92,13 @@ class ProductionConfig:
 app.config.from_object(ProductionConfig)
 
 
+# flask默认静态文件夹static位于根目录，现更改为react-build/static
+app.static_folder = "react-build/static"
+
+
 @app.route("/")
-def index():
-    # return {"status": "ok", "message": "TTS Service Running with Waitress"}
-    return render_template("index.html")
+def serve_index():
+    return send_from_directory("react-build", "index.html")
 
 
 @app.route("/api/create-order", methods=["POST"])
@@ -118,9 +142,11 @@ def create_order():
         # return jsonify({"success": False, "message": "创建请求失败"})
 
 
-@app.route("/api/generate-audio", methods=["GET"])
+@app.route("/api/generate-audio", methods=["POST"])
 def generate_audio():
-    order_id = request.args.get("orderId")
+    """生成音频文件"""
+    data = request.get_json()
+    order_id = data.get("orderId")
 
     if not order_id:
         return jsonify({"success": False, "message": "没有请求编号"})
@@ -132,9 +158,7 @@ def generate_audio():
         )
 
     if order.status == "waiting":
-        generate_audio_async(
-            order_id, order.text, order.voice_type, order.speed, order.pitch
-        )
+        generater(order_id, order.text, order.voice_type, order.speed, order.pitch)
 
     # 最长等待10分钟
     max_wait_time = 600  # 10分钟
@@ -155,12 +179,11 @@ def generate_audio():
         time.sleep(1)
 
 
-def generate_audio_async(order_id, text, voice_type, speed, pitch):
-    """异步生成音频"""
+def generater(order_id, text, voice_type, speed, pitch):
     try:
         # 生成音频文件
         audio_path = f"static/audio/{order_id}.mp3"
-        success = tts_service.generate_speech(
+        success = tts_service.generate_audio(
             text=text,
             output_path=audio_path,
             voice_type=voice_type,
