@@ -1,6 +1,7 @@
 // 应用配置
+const API_BASE_URL = process.env.REACT_APP_API_URL;
 export const CONFIG = {
-  API_BASE_URL: process.env.REACT_APP_API_URL || "http://localhost:8000",
+  API_BASE_URL,
   PRICE_PER_CHAR: 0.1,
   MINIMUM_COST: 1.0,
   PAYMENT_CHECK_INTERVAL: 3000, // 3秒

@@ -5,12 +5,8 @@ import VoiceSettings from "./components/VoiceSettings";
 import PaymentSection from "./components/PaymentSection";
 import ResultSection from "./components/ResultSection";
 import LoadingSpinner from "./components/LoadingSpinner";
-import {
-  API_BASE_URL,
-  createOrder,
-  getAudio,
-  generateAudio,
-} from "./services/api";
+import { createOrder, getAudio, generateAudio } from "./services/api";
+import { CONFIG } from "./config";
 import "./styles/App.css";
 
 function App() {
@@ -85,7 +81,7 @@ function App() {
       if (response.success) {
         let audioUrl = response.audioUrl;
         if (audioUrl.startsWith("/")) {
-          audioUrl = `${API_BASE_URL}${audioUrl}`;
+          audioUrl = `${CONFIG.API_BASE_URL}${audioUrl}`;
         }
         setAudioUrl(audioUrl);
       } else {
@@ -111,7 +107,6 @@ function App() {
     <div className="app">
       <div className="container">
         <Header />
-
         <main>
           <TextInputSection
             text={text}
@@ -130,10 +125,11 @@ function App() {
 
           <ResultSection audioUrl={audioUrl} onReset={handleReset} />
         </main>
-
         {error && <div className="error-message">{error}</div>}
-
         {loading && <LoadingSpinner />}
+        <footer>
+          <p>&copy; 2025 区一中·永安</p>
+        </footer>
       </div>
     </div>
   );
