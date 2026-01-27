@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-function VoiceSettings({ voiceType, speed, pitch, onSettingsChange }) {
+function VoiceSettingsSection({ voiceType, speed, pitch, onSettingsChange }) {
   const [selectedCategory, setSelectedCategory] = useState("all");
 
   const voiceOptions = {
@@ -324,7 +324,7 @@ function VoiceSettings({ voiceType, speed, pitch, onSettingsChange }) {
       ...voiceOptions.korean,
     ];
     const currentVoice = allVoices.find((voice) => voice.id === voiceType);
-    return currentVoice ? currentVoice.description : "";
+    return currentVoice ? currentVoice.description : "默认值为晓晓女声";
   };
 
   return (
@@ -340,7 +340,7 @@ function VoiceSettings({ voiceType, speed, pitch, onSettingsChange }) {
             onChange={handleCategoryChange}
           >
             <option value="all">全部语音</option>
-            <option value="chinese">中文语音</option>
+            <option value="chinese">中国语音</option>
             {/* <option value="english">英文语音</option> */}
             <option value="japanese">日语语音</option>
             <option value="korean">韩语语音</option>
@@ -348,7 +348,7 @@ function VoiceSettings({ voiceType, speed, pitch, onSettingsChange }) {
         </div>
 
         <div className="setting-item">
-          <label htmlFor="voice-type">音色选择:</label>
+          <label htmlFor="voice-type">语音选择:</label>
           <select
             id="voice-type"
             value={voiceType}
@@ -396,10 +396,10 @@ function VoiceSettings({ voiceType, speed, pitch, onSettingsChange }) {
       </div>
 
       <div className="translation-notice">
-        <p>💡 选择英文语音时，中文文本将自动翻译为英文后合成语音</p>
+        <p>💡 选择英文语音时，中文文本将自动翻译为英文后合成语音（暂未开放）</p>
       </div>
     </section>
   );
 }
 
-export default VoiceSettings;
+export default VoiceSettingsSection;

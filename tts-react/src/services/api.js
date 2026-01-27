@@ -3,7 +3,7 @@ import { CONFIG } from "../config";
 
 const api = axios.create({
   baseURL: CONFIG.API_BASE_URL,
-  timeout: 30000,
+  timeout: 120000,
 });
 
 // 请求拦截器
@@ -14,7 +14,7 @@ api.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error);
-  }
+  },
 );
 
 // 响应拦截器
@@ -25,7 +25,7 @@ api.interceptors.response.use(
   (error) => {
     console.error("API Error:", error);
     return Promise.reject(error);
-  }
+  },
 );
 
 // API 函数
@@ -58,6 +58,7 @@ export const getAudio = async (orderId) => {
   }
 };
 
+// todo: 初始化数据库
 export const initDatabase = async () => {
   try {
     const response = await api.get("/api/init-db");

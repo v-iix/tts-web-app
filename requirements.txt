@@ -7,5 +7,5 @@ Pillow==11.1.0
 waitress==2.1.2
 Flask-SQLAlchemy==3.1.1
 pymysql==1.1.2
-edge-tts==7.2.3
+edge-tts==7.2.7
 flask-cors==6.0.1

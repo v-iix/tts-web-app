@@ -63,7 +63,7 @@ CORS(
     resources={
         r"/api/*": {
             "origins": [
-                "http://localhost:3000",
+                "*",
             ],
             "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
             "allow_headers": ["Content-Type", "Authorization", "X-Requested-With"],
@@ -240,7 +240,11 @@ def get_audio():
 @app.route("/static/audio/<filename>")
 def serve_audio(filename):
     """提供音频文件访问"""
-    return send_file(f"static/audio/{filename}")
+    return send_file(
+        f"static/audio/{filename}",
+        as_attachment=True,
+        download_name="tts_audio.mp3",  # 下载文件名指定为tts_audio.mp3
+    )
 
 
 if __name__ == "__main__":

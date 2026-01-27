@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
-import Header from "./components/Header";
+import React, { useState } from "react";
+import HeaderSection from "./components/HeaderSection";
 import TextInputSection from "./components/TextInputSection";
-import VoiceSettings from "./components/VoiceSettings";
-import PaymentSection from "./components/PaymentSection";
+import VoiceSettingsSection from "./components/VoiceSettingsSection";
+import GenerateSection from "./components/GenerateSection";
 import ResultSection from "./components/ResultSection";
 import LoadingSpinner from "./components/LoadingSpinner";
 import { createOrder, getAudio, generateAudio } from "./services/api";
@@ -17,9 +17,6 @@ function App() {
   const [audioUrl, setAudioUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  // 计算费用
-  useEffect(() => {}, [text]);
 
   // 处理文本输入变化
   const handleTextChange = (newText) => {
@@ -96,7 +93,7 @@ function App() {
   // 重置状态
   const handleReset = () => {
     setText("");
-    setVoiceType("chinese_female1");
+    setVoiceType("zh-CN-XiaoxiaoNeural");
     setSpeed(1.0);
     setPitch(1.0);
     setAudioUrl("");
@@ -106,7 +103,7 @@ function App() {
   return (
     <div className="app">
       <div className="container">
-        <Header />
+        <HeaderSection />
         <main>
           <TextInputSection
             text={text}
@@ -114,21 +111,24 @@ function App() {
             charCount={text.length}
           />
 
-          <VoiceSettings
+          <VoiceSettingsSection
             voiceType={voiceType}
             speed={speed}
             pitch={pitch}
             onSettingsChange={handleVoiceSettingsChange}
           />
 
-          <PaymentSection onCreateOrder={handleCreateOrder} loading={loading} />
+          <GenerateSection
+            onCreateOrder={handleCreateOrder}
+            loading={loading}
+          />
 
           <ResultSection audioUrl={audioUrl} onReset={handleReset} />
         </main>
         {error && <div className="error-message">{error}</div>}
         {loading && <LoadingSpinner />}
         <footer>
-          <p>&copy; 2025 区一中·永安</p>
+          <p>&copy; 2025 区一中·安</p>
         </footer>
       </div>
     </div>

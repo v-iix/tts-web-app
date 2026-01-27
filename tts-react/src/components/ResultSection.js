@@ -1,11 +1,10 @@
-import React from 'react';
+import React from "react";
 
 function ResultSection({ audioUrl, onReset }) {
   const handleDownload = () => {
     if (audioUrl) {
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = audioUrl;
-      a.download = 'tts_audio.mp3';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -19,12 +18,12 @@ function ResultSection({ audioUrl, onReset }) {
   return (
     <section className="result-section">
       <h2>生成结果</h2>
-      
+
       <div className="audio-player">
         <audio controls src={audioUrl} className="audio-element">
           您的浏览器不支持音频播放
         </audio>
-        
+
         <div className="audio-actions">
           <button className="btn-secondary" onClick={handleDownload}>
             下载音频

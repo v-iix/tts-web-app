@@ -139,11 +139,4 @@ class EdgeTTSService(BaseTTSService):
 
     def get_available_voices(self):
         """返回可用语音列表"""
-        return [
-            {"id": "female1", "name": "晓晓女声", "description": "年轻自然的女声"},
-            {"id": "female2", "name": "晓伊女声", "description": "年轻活力的女声"},
-            {"id": "female3", "name": "晓涵女声", "description": "温柔女声"},
-            {"id": "male1", "name": "云扬男声", "description": "新闻风格男声"},
-            {"id": "male2", "name": "云希男声", "description": "年轻风格男声"},
-            {"id": "male3", "name": "云野男声", "description": "讲故事风格男声"},
-        ]
+        pass

@@ -1,6 +1,6 @@
 import React from "react";
 
-function PaymentSection({ onCreateOrder, loading }) {
+function GenerateSection({ onCreateOrder, loading }) {
   const handleGenerateClick = () => {
     onCreateOrder();
   };
@@ -29,4 +29,4 @@ function PaymentSection({ onCreateOrder, loading }) {
   );
 }
 
-export default PaymentSection;
+export default GenerateSection;

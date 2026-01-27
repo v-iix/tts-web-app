@@ -17,12 +17,12 @@ class TTSOrder(db.Model):
     pitch = db.Column(db.Float, default=1.0)
     status = db.Column(
         db.String(20), default="pending"
-    )  # pending, paid, completed, failed, expired
+    )  # pending, completed, failed, expired
     created_at = db.Column(db.DateTime, default=datetime.now, nullable=False)
     paid_at = db.Column(db.DateTime)
     completed_at = db.Column(db.DateTime)
     expires_at = db.Column(db.DateTime, nullable=False)
-    client_ip = db.Column(db.String(45))  # 存储客户端IP地址
+    client_ip = db.Column(db.String(45))  # 客户端IP地址
 
     def __init__(self, **kwargs):
         # 设置默认过期时间（创建后30分钟）
