@@ -13,7 +13,7 @@ class BaseTTSService(ABC):
         pass
 
     @abstractmethod
-    def get_available_voices(self):
+    async def async_get_available_voices(self):
         pass
 
 
@@ -22,54 +22,9 @@ class EdgeTTSService(BaseTTSService):
 
     def __init__(self):
         self.logger = logging.getLogger(__name__)
-        self.voice_mapping = {
-            "zh-CN-XiaochenNeural": "zh-CN-XiaochenNeural",
-            "zh-CN-XiaohanNeural": "zh-CN-XiaohanNeural",
-            "zh-CN-XiaomengNeural": "zh-CN-XiaomengNeural",
-            "zh-CN-XiaomoNeural": "zh-CN-XiaomoNeural",
-            "zh-CN-XiaoqiuNeural": "zh-CN-XiaoqiuNeural",
-            "zh-CN-XiaorouNeural": "zh-CN-XiaorouNeural",
-            "zh-CN-XiaoruiNeural": "zh-CN-XiaoruiNeural",
-            "zh-CN-XiaoshuangNeural": "zh-CN-XiaoshuangNeural",
-            "zh-CN-XiaoxiaoNeural": "zh-CN-XiaoxiaoNeural",
-            "zh-CN-XiaoyanNeural": "zh-CN-XiaoyanNeural",
-            "zh-CN-XiaoyiNeural": "zh-CN-XiaoyiNeural",
-            "zh-CN-XiaoyouNeural": "zh-CN-XiaoyouNeural",
-            "zh-CN-XiaoyuMultilingualNeural": "zh-CN-XiaoyuMultilingualNeural",
-            "zh-CN-XiaozhenNeural": "zh-CN-XiaozhenNeural",
-            "zh-CN-YunfengNeural": "zh-CN-YunfengNeural",
-            "zh-CN-YunhaoNeural": "zh-CN-YunhaoNeural",
-            "zh-CN-YunjianNeural": "zh-CN-YunjianNeural",
-            "zh-CN-YunjieNeural": "zh-CN-YunjieNeural",
-            "zh-CN-YunxiaNeural": "zh-CN-YunxiaNeural",
-            "zh-CN-YunxiaoMultilingualNeural": "zh-CN-YunxiaoMultilingualNeural",
-            "zh-CN-YunxiNeural": "zh-CN-YunxiNeural",
-            "zh-CN-YunyangNeural": "zh-CN-YunyangNeural",
-            "zh-CN-YunyeNeural": "zh-CN-YunyeNeural",
-            "zh-CN-YunyiMultilingualNeural": "zh-CN-YunyiMultilingualNeural",
-            "zh-CN-YunzeNeural": "zh-CN-YunzeNeural",
-            "wuu-CN-XiaotongNeural": "wuu-CN-XiaotongNeural",
-            "wuu-CN-YunzheNeural": "wuu-CN-YunzheNeural",
-            "yue-CN-XiaoMinNeural": "yue-CN-XiaoMinNeural",
-            "yue-CN-YunSongNeural": "yue-CN-YunSongNeural",
-            "zh-CN-henan-YundengNeural": "zh-CN-henan-YundengNeural",
-            "zh-CN-liaoning-XiaobeiNeural": "zh-CN-liaoning-XiaobeiNeural",
-            "zh-CN-shaanxi-XiaoniNeural": "zh-CN-shaanxi-XiaoniNeural",
-            "zh-CN-shandong-YunxiangNeural": "zh-CN-shandong-YunxiangNeural",
-            "zh-CN-sichuan-YunxiNeural": "zh-CN-sichuan-YunxiNeural",
-            "zh-HK-HiuGaaiNeural": "zh-HK-HiuGaaiNeural",
-            "zh-HK-HiuMaanNeural": "zh-HK-HiuMaanNeural",
-            "zh-HK-WanLungNeural": "zh-HK-WanLungNeural",
-            "zh-TW-HsiaoChenNeural": "zh-TW-HsiaoChenNeural",
-            "zh-TW-HsiaoYuNeural": "zh-TW-HsiaoYuNeural",
-            "zh-TW-YunJheNeural": "zh-TW-YunJheNeural",
-            "ja-JP-AoiNeural": "ja-JP-AoiNeural",
-            "ja-JP-KeitaNeural": "ja-JP-KeitaNeural",
-            "ja-JP-ShioriNeural": "ja-JP-ShioriNeural",
-            "ko-KR-GookMinNeural": "ko-KR-GookMinNeural",
-            "ko-KR-JiMinNeural": "ko-KR-JiMinNeural",
-            "ko-KR-SeoHyeonNeural": "ko-KR-SeoHyeonNeural",
-        }
+
+        # 语音映射
+        self.voice_mapping = None
 
         # 语速映射 (speed: 0.25 to +2.0 -> Edge TTS rate: -75% to +100%)
         self.speed_mapping = {
@@ -79,6 +34,7 @@ class EdgeTTSService(BaseTTSService):
             1.0: "+0%",
             1.25: "+25%",
             1.5: "+50%",
+            1.75: "+75%",
             2.0: "+100%",
         }
 
@@ -90,6 +46,7 @@ class EdgeTTSService(BaseTTSService):
             1.0: "+0Hz",
             1.25: "+25Hz",
             1.5: "+50Hz",
+            1.75: "+75Hz",
             2.0: "+100Hz",
         }
 
@@ -101,13 +58,20 @@ class EdgeTTSService(BaseTTSService):
         speed=1.0,
         pitch=1.0,
     ):
-        """生成语音"""
+
+        if self.voice_mapping is None:
+            available_voices = asyncio.run(self.async_get_available_voices())
+            # 获取shortname，生成新的映射
+            self.voice_mapping = {
+                v["ShortName"]: v["ShortName"] for v in available_voices["all"]
+            }
 
         # 获取对应的Edge语音
         voice_name = self.voice_mapping.get(voice_type, "zh-CN-XiaoxiaoNeural")
 
         # 转换语速
         rate = self.speed_mapping.get(round(speed, 2), "+0%")
+
         # 转换音高
         pitch = self.pitch_mapping.get(round(pitch, 2), "+0Hz")
 
@@ -137,6 +101,42 @@ class EdgeTTSService(BaseTTSService):
 
         return asyncio.run(async_generate_audio())
 
-    def get_available_voices(self):
+    async def async_get_available_voices(self):
         """返回可用语音列表"""
-        pass
+        try:
+            voices = await edge_tts.list_voices()
+            # 筛选出需要的字段
+            selected_keys = ["ShortName", "Locale", "Gender", "VoiceTag"]
+            chinese_voices = [
+                {k: v[k] for k in selected_keys}
+                for v in voices
+                if "zh-" in v["Locale"].lower()
+            ]
+            korean_voices = [
+                {k: v[k] for k in selected_keys}
+                for v in voices
+                if "ko-" in v["Locale"].lower()
+                and "HyunsuMultilingual" not in v["ShortName"]
+            ]
+            japanese_voices = [
+                {k: v[k] for k in selected_keys}
+                for v in voices
+                if "ja-" in v["Locale"].lower()
+            ]
+            all_voices = chinese_voices + korean_voices + japanese_voices
+            available_voices = {
+                "all": all_voices,
+                "chinese": chinese_voices,
+                "korean": korean_voices,
+                "japanese": japanese_voices,
+            }
+
+        except Exception as e:
+            self.logger.error(f"获取语音列表失败: {e}")
+            available_voices = {
+                "chinese": [],
+                "korean": [],
+                "japanese": [],
+            }
+
+        return available_voices

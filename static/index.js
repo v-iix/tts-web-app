@@ -1,6 +1,5 @@
 // 全局变量
 let currentOrderId = null;
-let paymentCheckInterval = null;
 
 // DOM加载完成后初始化
 document.addEventListener("DOMContentLoaded", function () {

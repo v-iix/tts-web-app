@@ -18,10 +18,18 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const handleSetError = (message) => {
+    setError(message);
+  };
+
+  const handleSetLoading = (isLoading) => {
+    setLoading(isLoading);
+  };
+
   // 处理文本输入变化
   const handleTextChange = (newText) => {
     setText(newText);
-    setError("");
+    handleSetError("");
   };
 
   // 处理语音设置变化
@@ -34,12 +42,12 @@ function App() {
   // 生成语音
   const handleCreateOrder = async () => {
     if (!text.trim()) {
-      setError("请输入要转换的文本");
+      handleSetError("请输入要转换的文本！");
       return;
     }
 
-    setLoading(true);
-    setError("");
+    handleSetLoading(true);
+    handleSetError("");
 
     try {
       const orderData = {
@@ -57,16 +65,16 @@ function App() {
         if (generateResponse.success) {
           fetchGeneratedAudio(response.orderId);
         } else {
-          setError(generateResponse.message || "生成音频失败");
+          handleSetError(generateResponse.message || "生成音频失败");
         }
       } else {
-        setError(response.message || "创建请求失败");
+        handleSetError(response.message || "创建请求失败！");
       }
     } catch (err) {
-      setError("网络错误，请重试");
+      handleSetError("网络错误，请重试！");
       console.error("生成语音失败:", err);
     } finally {
-      setLoading(false);
+      handleSetLoading(false);
     }
   };
 
@@ -82,10 +90,10 @@ function App() {
         }
         setAudioUrl(audioUrl);
       } else {
-        setError(response.message || "获取音频失败");
+        handleSetError(response.message || "获取音频失败！");
       }
     } catch (err) {
-      setError("获取音频失败");
+      handleSetError("获取音频失败！");
       console.error("获取音频失败:", err);
     }
   };
@@ -97,7 +105,8 @@ function App() {
     setSpeed(1.0);
     setPitch(1.0);
     setAudioUrl("");
-    setError("");
+    handleSetLoading(false);
+    handleSetError("");
   };
 
   return (
@@ -116,6 +125,8 @@ function App() {
             speed={speed}
             pitch={pitch}
             onSettingsChange={handleVoiceSettingsChange}
+            onError={handleSetError}
+            onLoading={handleSetLoading}
           />
 
           <GenerateSection
@@ -128,7 +139,7 @@ function App() {
         {error && <div className="error-message">{error}</div>}
         {loading && <LoadingSpinner />}
         <footer>
-          <p>&copy; 2025 区一中·安</p>
+          <p> {new Date().getFullYear()} 区一中·安</p>
         </footer>
       </div>
     </div>

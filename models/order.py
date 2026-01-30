@@ -8,11 +8,11 @@ db = SQLAlchemy()
 class TTSOrder(db.Model):
     """TTS请求表 - 避免使用MySQL保留字'order'"""
 
-    __tablename__ = "tts_orders"
+    __tablename__ = "tts"
 
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     text = db.Column(db.Text, nullable=False)
-    voice_type = db.Column(db.String(20), default="female")
+    voice_type = db.Column(db.String(20), default="zh-CN-XiaoxiaoNeural")
     speed = db.Column(db.Float, default=1.0)
     pitch = db.Column(db.Float, default=1.0)
     status = db.Column(

@@ -21,11 +21,6 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_recycle": 300, "pool_pre_ping": True}
 
-    # 微信支付配置
-    WECHAT_APPID = os.environ.get("WECHAT_APPID", "your-wechat-appid")
-    WECHAT_MCHID = os.environ.get("WECHAT_MCHID", "your-wechat-mchid")
-    WECHAT_API_KEY = os.environ.get("WECHAT_API_KEY", "your-wechat-api-key")
-
     # 价格配置
     PRICE_PER_CHAR = 0.10
     MINIMUM_COST = 1.00

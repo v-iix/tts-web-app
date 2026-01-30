@@ -8,6 +8,7 @@ from flask import (
 )
 import os
 import uuid
+import asyncio
 from datetime import datetime, timedelta
 from services.tts_service import EdgeTTSService
 from models.order import TTSOrder, db
@@ -76,7 +77,6 @@ tts_service = EdgeTTSService()
 
 # 创建上传目录
 os.makedirs("static/audio", exist_ok=True)
-os.makedirs("static/qrcodes", exist_ok=True)
 
 
 class ProductionConfig:
@@ -99,6 +99,18 @@ app.static_folder = "react-build/static"
 @app.route("/")
 def serve_index():
     return send_from_directory("react-build", "index.html")
+
+
+# 获取可用语音类型列表
+@app.route("/api/available-voices", methods=["GET"])
+def get_available_voices():
+    """获取可用的语音类型列表"""
+    try:
+        voice_types = asyncio.run(tts_service.async_get_available_voices())
+        return jsonify({"success": True, "voiceTypes": voice_types})
+    except Exception as e:
+        app.logger.error(f"获取语音类型失败: {e}")
+        return jsonify({"success": False, "message": str(e)})
 
 
 @app.route("/api/create-order", methods=["POST"])
