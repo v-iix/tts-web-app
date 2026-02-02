@@ -32,6 +32,7 @@
 - Python 3.7+
 - Node.js 14+
 - npm 6+
+- MySQL 5.7+
 
 ## 安装与配置
 
@@ -44,7 +45,7 @@ cd tts-web-app
 
 ### 2. 配置环境变量
 
-创建 `.env` 文件，添加以下配置：
+创建 `tts-web-app\.env` 文件，添加以下配置：
 
 ```env
 # MySQL 数据库配置
@@ -62,19 +63,40 @@ PORT=8000
 
 ```
 
-### 3. 安装后端依赖
+### 3. 创建tts数据库
+
+使用MySQL客户端创建名为 `tts` 的数据库：
+
+```sql
+CREATE DATABASE IF NOT EXISTS tts;
+```
+
+### 4. 安装后端依赖
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. 安装前端依赖并构建
+### 5. 在tts数据库中自动创建tts表
+
+```bash
+cd tts-web-app
+python app.py
+```
+
+### 6. 安装前端依赖
 
 ```bash
 cd tts-react
 npm install
-npm run build
-cd ..
+```
+
+### 7. 修改前端API地址
+
+创建 `tts-web-app\tts-react\.env` 文件，添加以下配置：
+
+```env
+REACT_APP_API_URL=你的服务器IP地址:8000
 ```
 
 ## 运行项目
@@ -87,7 +109,7 @@ cd ..
 flask run
 ```
 
-2. 启动前端开发服务器（可选，用于前端开发）：
+2. 启动前端开发服务器（用于前端开发）：
 
 ```bash
 cd tts-react
@@ -100,11 +122,23 @@ npm start
 
 ### 生产模式
 
+1. 打包并构建react项目：
+
+   进入tts-react目录：
+
+```bash
+npm run build:prod
+```
+
+2. 将tts-react\build目录中的打包文件复制到tts-web-app\react-build目录：
+
+3. 启动生产环境服务器：
+
 ```bash
 python run_production.py
 ```
 
-应用将在 http://你的服务器IP地址:5000 启动。
+应用将在 http://你的服务器IP地址:8000 启动。
 
 ## 使用说明
 
