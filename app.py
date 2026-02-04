@@ -92,13 +92,13 @@ class ProductionConfig:
 app.config.from_object(ProductionConfig)
 
 
-# flask默认静态文件夹static位于根目录，现更改为react-build/static
-app.static_folder = "react-build/static"
+# flask 默认静态文件夹 static 位于根目录，现更改为　tts-react/build/static，打包后直接可使用，不再需要 react-build 目录
+app.static_folder = "tts-react/build/static"
 
 
 @app.route("/")
 def serve_index():
-    return send_from_directory("react-build", "index.html")
+    return send_from_directory("tts-react/build", "index.html")
 
 
 # 获取可用语音类型列表

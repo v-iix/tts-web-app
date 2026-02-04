@@ -45,6 +45,7 @@ function VoiceSettingsSection({
         const response = await getAvailableVoices();
         if (response.success) {
           const chineseVoices = response.voiceTypes.chinese;
+          //留下符合voiceMapping的项
           const chineseVoiceOptions = chineseVoices.map((voice) => ({
             id: voice.ShortName,
             name: voiceMapping[voice.ShortName]?.[0] || voice.ShortName,
@@ -84,6 +85,14 @@ function VoiceSettingsSection({
             japanese: japaneseVoiceOptions,
             korean: koreanVoiceOptions,
           };
+
+          // 过滤 id 不在 voiceMapping 中的项。不同的服务器会返回不同的语音类型，造成合成语音失败，统一使用 voiceMapping 中的项
+          Object.keys(formattedVoices).forEach((key) => {
+            formattedVoices[key] = formattedVoices[key].filter(
+              (voice) => voiceMapping[voice.id],
+            );
+          });
+
           setVoiceOptions(formattedVoices);
         } else {
           onError(response.message || "获取语音类型失败！");

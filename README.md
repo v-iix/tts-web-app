@@ -130,9 +130,7 @@ npm start
 npm run build:prod
 ```
 
-2. 将tts-react\build目录中的打包文件复制到tts-web-app\react-build目录：
-
-3. 启动生产环境服务器：
+2. 启动生产环境服务器：
 
 ```bash
 python run_production.py
